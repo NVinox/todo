@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:18-alpine
+    restart: always
+    container_name: postgres-dev
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    networks:
+      - default
+
+  app:
+    build:
+      context: ../../
+      dockerfile: docker/dev/Dockerfile.dev
+    container_name: todo-dev
+    env_file:
+      - ../../.env.development
+    ports:
+      - "${APP_PORT:-4000}:${APP_PORT:-4000}"
+    volumes:
+      - ../../:/app
+    networks:
+      - default
+    depends_on:
+      - db
+
+volumes:
+  cargo_cache:
+  target_cache:
+
+networks:
+  default:
+    name: todo

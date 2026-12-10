@@ -1,0 +1,18 @@
+FROM golang:1.27.5-alpine AS base
+WORKDIR /app
+
+FROM base AS builder
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /app/todo ./cmd/api/main.go
+
+FROM alpine:3.19 AS prod
+WORKDIR /app
+RUN addgroup -g 1000 appgroup && \
+    adduser -u 1000 -G appgroup -s /bin/sh -D appuser
+RUN mkdir -p /app/logs && chown -R appuser:appgroup /app
+COPY --from=builder /app/todo /usr/local/bin/todo
+RUN chmod +x /usr/local/bin/todo 
+USER appuser
+CMD ["todo"]
