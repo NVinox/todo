@@ -1,5 +1,9 @@
+.idea/
+.vscode/
 /tmp
 /logs
+
+
 
 .env.development
 .env.production

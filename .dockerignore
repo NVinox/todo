@@ -1,0 +1,17 @@
+tmp/
+
+todo
+main
+*.exe
+
+.git/
+.gitignore
+.idea/
+.vscode/
+
+logs/
+.env
+.env.development
+.env.production
+
+docker/
