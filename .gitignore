@@ -3,7 +3,9 @@
 /tmp
 /logs
 
-
+todo
+main
+*.exe
 
 .env.development
 .env.production

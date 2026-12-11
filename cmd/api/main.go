@@ -1,7 +1,20 @@
 package main
 
-import "fmt"
+import (
+	"context"
+	"log"
+	"todo/internal/storage"
+)
 
 func main() {
-	fmt.Println("Hello world!")
+	ctx := context.Background()
+	pool, err := storage.PostgresConnect(ctx)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	defer pool.Close()
+
+	log.Println("Success to connect to Postgres!")
 }
