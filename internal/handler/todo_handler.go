@@ -16,6 +16,27 @@ func NewTodoHandler(service *service.TodoService) *TodoHandler {
 	return &TodoHandler{service: service}
 }
 
+func (h *TodoHandler) CreateTodo(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Title       string `json:"title"`
+		Description string `json:"description"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "Bad Request", http.StatusBadRequest)
+		return
+	}
+
+	todo, err := h.service.CreateTodo(r.Context(), req.Title, req.Description)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+	json.NewEncoder(w).Encode(todo)
+}
+
 func (h *TodoHandler) GetTodos(w http.ResponseWriter, r *http.Request) {
 	todos, err := h.service.GetTodos(r.Context())
 	if err != nil {

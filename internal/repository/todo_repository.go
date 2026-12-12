@@ -8,6 +8,7 @@ import (
 )
 
 type TodoRepository interface {
+	CreateTodo(ctx context.Context, todo *model.Todo) (*model.Todo, error)
 	GetTodos(ctx context.Context) ([]*model.Todo, error)
 	GetTodo(ctx context.Context, id int) (*model.Todo, error)
 }
@@ -18,6 +19,23 @@ type postgresTodoRepository struct {
 
 func NewTodoRepository(db *pgxpool.Pool) TodoRepository {
 	return &postgresTodoRepository{db: db}
+}
+
+func (r *postgresTodoRepository) CreateTodo(ctx context.Context, todo *model.Todo) (*model.Todo, error) {
+	sql := `INSERT INTO todos (title, description)
+					VALUES ($1, $2)
+					RETURNING id, is_completed, created_at, updated_at`
+	var todoResponse model.Todo
+
+	err := r.db.QueryRow(ctx, sql, todo.Title, todo.Description).Scan(&todoResponse.ID, &todoResponse.IsCompleted, &todoResponse.CreatedAt, &todoResponse.UpdatedAt)
+	if err != nil {
+		return nil, err
+	}
+
+	todoResponse.Title = todo.Title
+	todoResponse.Description = todo.Description
+
+	return &todoResponse, err
 }
 
 func (r *postgresTodoRepository) GetTodos(ctx context.Context) ([]*model.Todo, error) {
