@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/joho/godotenv"
 )
 
@@ -34,15 +35,10 @@ func GetEnv(key string) string {
 	return value
 }
 
-func StartServer() error {
-	port := GetEnv("APP_PORT")
-	successMessage := fmt.Sprintf("Starting server on %s port", port)
-	log.Println(successMessage)
+func StartServer(pool *pgxpool.Pool) *http.Server {
 
-	err := http.ListenAndServe(fmt.Sprintf(":%s", port), nil)
-	if err != nil {
-		return fmt.Errorf("Error to listen server: %w", err)
+	return &http.Server{
+		Addr: fmt.Sprintf(":%s", GetEnv("APP_PORT")),
+		// Router: router, TODO добавить, когда будет роутер
 	}
-
-	return nil
 }
