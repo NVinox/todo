@@ -11,6 +11,7 @@ type TodoRepository interface {
 	CreateTodo(ctx context.Context, todo *model.Todo) (*model.Todo, error)
 	GetTodos(ctx context.Context) ([]*model.Todo, error)
 	GetTodo(ctx context.Context, id int) (*model.Todo, error)
+	DeleteTodo(ctx context.Context, id int) error
 }
 
 type postgresTodoRepository struct {
@@ -73,4 +74,17 @@ func (r *postgresTodoRepository) GetTodo(ctx context.Context, id int) (*model.To
 	err := r.db.QueryRow(ctx, sql, id).Scan(&todo.ID, &todo.Title, &todo.Description, &todo.IsCompleted, &todo.CreatedAt, &todo.UpdatedAt)
 
 	return &todo, err
+}
+
+func (r *postgresTodoRepository) DeleteTodo(ctx context.Context, id int) error {
+	sql := `DELETE FROM todos WHERE id = $1`
+	tag, err := r.db.Exec(ctx, sql, id)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+
+	return nil
 }

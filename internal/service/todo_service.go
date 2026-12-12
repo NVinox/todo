@@ -29,3 +29,7 @@ func (s *TodoService) GetTodos(ctx context.Context) ([]*model.Todo, error) {
 func (s *TodoService) GetTodo(ctx context.Context, id int) (*model.Todo, error) {
 	return s.repository.GetTodo(ctx, id)
 }
+
+func (s *TodoService) DeleteTodo(ctx context.Context, id int) error {
+	return s.repository.DeleteTodo(ctx, id)
+}
