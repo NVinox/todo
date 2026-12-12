@@ -17,6 +17,8 @@ services:
       context: ../../
       dockerfile: docker/dev/Dockerfile.dev
     container_name: todo-dev
+    environment:
+      APP_ENV: "development"
     env_file:
       - ../../.env.development
     ports:
