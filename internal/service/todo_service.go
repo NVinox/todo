@@ -17,3 +17,7 @@ func NewTodoService(repository repository.TodoRepository) *TodoService {
 func (s *TodoService) GetTodos(ctx context.Context) ([]*model.Todo, error) {
 	return s.repository.GetTodos(ctx)
 }
+
+func (s *TodoService) GetTodo(ctx context.Context, id int) (*model.Todo, error) {
+	return s.repository.GetTodo(ctx, id)
+}

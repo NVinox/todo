@@ -9,6 +9,7 @@ import (
 
 type TodoRepository interface {
 	GetTodos(ctx context.Context) ([]*model.Todo, error)
+	GetTodo(ctx context.Context, id int) (*model.Todo, error)
 }
 
 type postgresTodoRepository struct {
@@ -45,4 +46,13 @@ func (r *postgresTodoRepository) GetTodos(ctx context.Context) ([]*model.Todo, e
 	}
 
 	return todos, nil
+}
+
+func (r *postgresTodoRepository) GetTodo(ctx context.Context, id int) (*model.Todo, error) {
+	sql := `SELECT * FROM todos WHERE id = $1`
+	var todo model.Todo
+
+	err := r.db.QueryRow(ctx, sql, id).Scan(&todo.ID, &todo.Title, &todo.Description, &todo.IsCompleted, &todo.CreatedAt, &todo.UpdatedAt)
+
+	return &todo, err
 }

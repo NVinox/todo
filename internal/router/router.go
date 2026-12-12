@@ -16,6 +16,7 @@ func New(pool *pgxpool.Pool) http.Handler {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /todos", todoHandler.GetTodos)
+	mux.HandleFunc("GET /todos/{id}", todoHandler.GetTodo)
 
 	return mux
 }
