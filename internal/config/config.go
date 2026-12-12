@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"todo/internal/router"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/joho/godotenv"
@@ -36,9 +37,10 @@ func GetEnv(key string) string {
 }
 
 func StartServer(pool *pgxpool.Pool) *http.Server {
+	router := router.New(pool)
 
 	return &http.Server{
-		Addr: fmt.Sprintf(":%s", GetEnv("APP_PORT")),
-		// Router: router, TODO добавить, когда будет роутер
+		Addr:    fmt.Sprintf(":%s", GetEnv("APP_PORT")),
+		Handler: router,
 	}
 }

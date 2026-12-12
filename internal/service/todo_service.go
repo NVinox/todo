@@ -1,0 +1,19 @@
+package service
+
+import (
+	"context"
+	"todo/internal/model"
+	"todo/internal/repository"
+)
+
+type TodoService struct {
+	repository repository.TodoRepository
+}
+
+func NewTodoService(repository repository.TodoRepository) *TodoService {
+	return &TodoService{repository: repository}
+}
+
+func (s *TodoService) GetTodos(ctx context.Context) ([]*model.Todo, error) {
+	return s.repository.GetTodos(ctx)
+}
