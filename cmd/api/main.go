@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"log"
+	"todo/internal/config"
 	"todo/internal/storage"
 )
 
@@ -17,4 +18,9 @@ func main() {
 	defer pool.Close()
 
 	log.Println("Success to connect to Postgres!")
+
+	err = config.StartServer()
+	if err != nil {
+		log.Fatal(err)
+	}
 }

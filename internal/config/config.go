@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"log"
+	"net/http"
 	"os"
 
 	"github.com/joho/godotenv"
@@ -31,4 +32,17 @@ func GetEnv(key string) string {
 	}
 
 	return value
+}
+
+func StartServer() error {
+	port := GetEnv("APP_PORT")
+	successMessage := fmt.Sprintf("Starting server on %s port", port)
+	log.Println(successMessage)
+
+	err := http.ListenAndServe(fmt.Sprintf(":%s", port), nil)
+	if err != nil {
+		return fmt.Errorf("Error to listen server: %w", err)
+	}
+
+	return nil
 }
