@@ -2,6 +2,9 @@ package repository
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"strings"
 	"todo/internal/model"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -11,6 +14,7 @@ type TodoRepository interface {
 	CreateTodo(ctx context.Context, todo *model.Todo) (*model.Todo, error)
 	GetTodos(ctx context.Context) ([]*model.Todo, error)
 	GetTodo(ctx context.Context, id int) (*model.Todo, error)
+	UpdateTodo(ctx context.Context, id int, todo *model.TodoUpdateRequest) (*model.Todo, error)
 	DeleteTodo(ctx context.Context, id int) error
 }
 
@@ -74,6 +78,65 @@ func (r *postgresTodoRepository) GetTodo(ctx context.Context, id int) (*model.To
 	err := r.db.QueryRow(ctx, sql, id).Scan(&todo.ID, &todo.Title, &todo.Description, &todo.IsCompleted, &todo.CreatedAt, &todo.UpdatedAt)
 
 	return &todo, err
+}
+
+func (r *postgresTodoRepository) UpdateTodo(ctx context.Context, id int, todo *model.TodoUpdateRequest) (*model.Todo, error) {
+	setParts := []string{}
+	args := []any{}
+	argIdx := 1
+
+	if todo.Title != nil {
+		if *todo.Title == "" {
+			return nil, fmt.Errorf("title must not be empty")
+		}
+		setParts = append(setParts, fmt.Sprintf("title = $%d", argIdx))
+		args = append(args, *todo.Title)
+		argIdx++
+	}
+
+	if todo.Description != nil {
+		if *todo.Description == "" {
+			return nil, fmt.Errorf("description must not be empty")
+		}
+		setParts = append(setParts, fmt.Sprintf("description = $%d", argIdx))
+		args = append(args, *todo.Description)
+		argIdx++
+	}
+
+	if todo.IsCompleted != nil {
+		setParts = append(setParts, fmt.Sprintf("is_completed = $%d", argIdx))
+		args = append(args, *todo.IsCompleted)
+		argIdx++
+	}
+
+	if len(setParts) == 0 {
+		return nil, fmt.Errorf("nothing to update")
+	}
+
+	args = append(args, id)
+	sql := fmt.Sprintf(
+		`UPDATE todos SET %s WHERE id = $%d 
+		RETURNING id, title, description, is_completed, created_at, updated_at`,
+		strings.Join(setParts, ", "),
+		argIdx)
+
+	var todoResponse model.Todo
+
+	if err := r.db.QueryRow(ctx, sql, args...).Scan(
+		&todoResponse.ID,
+		&todoResponse.Title,
+		&todoResponse.Description,
+		&todoResponse.IsCompleted,
+		&todoResponse.CreatedAt,
+		&todoResponse.UpdatedAt); err != nil {
+		if errors.Is(err, ErrNotFound) {
+			return nil, ErrNotFound
+		}
+
+		return nil, err
+	}
+
+	return &todoResponse, nil
 }
 
 func (r *postgresTodoRepository) DeleteTodo(ctx context.Context, id int) error {

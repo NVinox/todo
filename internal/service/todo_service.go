@@ -30,6 +30,10 @@ func (s *TodoService) GetTodo(ctx context.Context, id int) (*model.Todo, error) 
 	return s.repository.GetTodo(ctx, id)
 }
 
+func (s *TodoService) UpdateTodo(ctx context.Context, id int, todo *model.TodoUpdateRequest) (*model.Todo, error) {
+	return s.repository.UpdateTodo(ctx, id, todo)
+}
+
 func (s *TodoService) DeleteTodo(ctx context.Context, id int) error {
 	return s.repository.DeleteTodo(ctx, id)
 }
