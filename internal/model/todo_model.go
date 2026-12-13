@@ -16,3 +16,9 @@ type TodoUpdateRequest struct {
 	Description *string `json:"description"`
 	IsCompleted *bool   `json:"is_completed"`
 }
+
+type TodoCreateRequest struct {
+	Title       *string `json:"title"`
+	Description *string `json:"description"`
+	IsCompleted *bool   `json:"is_completed"`
+}
