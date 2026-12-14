@@ -5,13 +5,14 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"todo/internal/apperrors"
 	"todo/internal/model"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type TodoRepository interface {
-	CreateTodo(ctx context.Context, todo *model.Todo) (*model.Todo, error)
+	CreateTodo(ctx context.Context, todo *model.TodoCreateRequest) (*model.Todo, error)
 	GetTodos(ctx context.Context) ([]*model.Todo, error)
 	GetTodo(ctx context.Context, id int) (*model.Todo, error)
 	UpdateTodo(ctx context.Context, id int, todo *model.TodoUpdateRequest) (*model.Todo, error)
@@ -26,19 +27,22 @@ func NewTodoRepository(db *pgxpool.Pool) TodoRepository {
 	return &postgresTodoRepository{db: db}
 }
 
-func (r *postgresTodoRepository) CreateTodo(ctx context.Context, todo *model.Todo) (*model.Todo, error) {
+func (r *postgresTodoRepository) CreateTodo(ctx context.Context, todo *model.TodoCreateRequest) (*model.Todo, error) {
 	sql := `INSERT INTO todos (title, description)
 					VALUES ($1, $2)
-					RETURNING id, is_completed, created_at, updated_at`
+					RETURNING id, title, description, is_completed, created_at, updated_at`
 	var todoResponse model.Todo
 
-	err := r.db.QueryRow(ctx, sql, todo.Title, todo.Description).Scan(&todoResponse.ID, &todoResponse.IsCompleted, &todoResponse.CreatedAt, &todoResponse.UpdatedAt)
+	err := r.db.QueryRow(ctx, sql, todo.Title, todo.Description).Scan(
+		&todoResponse.ID,
+		&todoResponse.Title,
+		&todoResponse.Description,
+		&todoResponse.IsCompleted,
+		&todoResponse.CreatedAt,
+		&todoResponse.UpdatedAt)
 	if err != nil {
 		return nil, err
 	}
-
-	todoResponse.Title = todo.Title
-	todoResponse.Description = todo.Description
 
 	return &todoResponse, err
 }
@@ -57,7 +61,13 @@ func (r *postgresTodoRepository) GetTodos(ctx context.Context) ([]*model.Todo, e
 	for rows.Next() {
 		var todo model.Todo
 
-		if err := rows.Scan(&todo.ID, &todo.Title, &todo.Description, &todo.IsCompleted, &todo.CreatedAt, &todo.UpdatedAt); err != nil {
+		if err := rows.Scan(
+			&todo.ID,
+			&todo.Title,
+			&todo.Description,
+			&todo.IsCompleted,
+			&todo.CreatedAt,
+			&todo.UpdatedAt); err != nil {
 			return nil, err
 		}
 
@@ -75,7 +85,13 @@ func (r *postgresTodoRepository) GetTodo(ctx context.Context, id int) (*model.To
 	sql := `SELECT * FROM todos WHERE id = $1`
 	var todo model.Todo
 
-	err := r.db.QueryRow(ctx, sql, id).Scan(&todo.ID, &todo.Title, &todo.Description, &todo.IsCompleted, &todo.CreatedAt, &todo.UpdatedAt)
+	err := r.db.QueryRow(ctx, sql, id).Scan(
+		&todo.ID,
+		&todo.Title,
+		&todo.Description,
+		&todo.IsCompleted,
+		&todo.CreatedAt,
+		&todo.UpdatedAt)
 
 	return &todo, err
 }
@@ -87,7 +103,7 @@ func (r *postgresTodoRepository) UpdateTodo(ctx context.Context, id int, todo *m
 
 	if todo.Title != nil {
 		if *todo.Title == "" {
-			return nil, fmt.Errorf("title must not be empty")
+			return nil, apperrors.ErrTitleEmpty
 		}
 		setParts = append(setParts, fmt.Sprintf("title = $%d", argIdx))
 		args = append(args, *todo.Title)
@@ -96,7 +112,7 @@ func (r *postgresTodoRepository) UpdateTodo(ctx context.Context, id int, todo *m
 
 	if todo.Description != nil {
 		if *todo.Description == "" {
-			return nil, fmt.Errorf("description must not be empty")
+			return nil, apperrors.ErrDescriptionEmpty
 		}
 		setParts = append(setParts, fmt.Sprintf("description = $%d", argIdx))
 		args = append(args, *todo.Description)
@@ -110,7 +126,7 @@ func (r *postgresTodoRepository) UpdateTodo(ctx context.Context, id int, todo *m
 	}
 
 	if len(setParts) == 0 {
-		return nil, fmt.Errorf("nothing to update")
+		return nil, apperrors.ErrNothingUpdate
 	}
 
 	args = append(args, id)
@@ -129,8 +145,8 @@ func (r *postgresTodoRepository) UpdateTodo(ctx context.Context, id int, todo *m
 		&todoResponse.IsCompleted,
 		&todoResponse.CreatedAt,
 		&todoResponse.UpdatedAt); err != nil {
-		if errors.Is(err, ErrNotFound) {
-			return nil, ErrNotFound
+		if errors.Is(err, apperrors.ErrNotFound) {
+			return nil, apperrors.ErrNotFound
 		}
 
 		return nil, err
@@ -146,7 +162,7 @@ func (r *postgresTodoRepository) DeleteTodo(ctx context.Context, id int) error {
 		return err
 	}
 	if tag.RowsAffected() == 0 {
-		return ErrNotFound
+		return apperrors.ErrNotFound
 	}
 
 	return nil
