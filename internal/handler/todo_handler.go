@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"todo/internal/model"
 	"todo/internal/service"
+	"todo/internal/validate"
 )
 
 type TodoHandler struct {
@@ -18,8 +19,10 @@ func NewTodoHandler(service *service.TodoService) *TodoHandler {
 
 func (h *TodoHandler) CreateTodo(w http.ResponseWriter, r *http.Request) {
 	var req model.TodoCreateRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, "Bad Request", http.StatusBadRequest)
+
+	json.NewDecoder(r.Body).Decode(&req)
+	if err := validate.Validate.Struct(req); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
@@ -74,8 +77,10 @@ func (h *TodoHandler) UpdateTodo(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var todoReq model.TodoUpdateRequest
-	if err := json.NewDecoder(r.Body).Decode(&todoReq); err != nil {
-		http.Error(w, "Bad Request", http.StatusBadRequest)
+
+	json.NewDecoder(r.Body).Decode(&todoReq)
+	if err := validate.Validate.Struct(todoReq); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
