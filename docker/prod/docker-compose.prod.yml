@@ -17,6 +17,8 @@ services:
       context: ../../
       dockerfile: docker/prod/Dockerfile.prod
     container_name: todo-prod
+    environment:
+      APP_ENV: "production"
     env_file:
       - ../../.env.production
     restart: unless-stopped
