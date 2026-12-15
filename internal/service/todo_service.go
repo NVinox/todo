@@ -2,8 +2,13 @@ package service
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"todo/internal/apperrors"
 	"todo/internal/model"
 	"todo/internal/repository"
+
+	"github.com/jackc/pgx/v5"
 )
 
 type TodoService struct {
@@ -23,7 +28,21 @@ func (s *TodoService) GetTodos(ctx context.Context) ([]*model.Todo, error) {
 }
 
 func (s *TodoService) GetTodo(ctx context.Context, id int) (*model.Todo, error) {
-	return s.repository.GetTodo(ctx, id)
+	if id <= 0 {
+		return nil, apperrors.ErrInvalidId
+	}
+
+	todo, err := s.repository.GetTodo(ctx, id)
+
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, apperrors.ErrNotFound
+		}
+
+		return nil, fmt.Errorf("service.GetTodo: %w", err)
+	}
+
+	return todo, nil
 }
 
 func (s *TodoService) UpdateTodo(ctx context.Context, id int, todo *model.TodoUpdateRequest) (*model.Todo, error) {

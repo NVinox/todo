@@ -93,7 +93,11 @@ func (r *postgresTodoRepository) GetTodo(ctx context.Context, id int) (*model.To
 		&todo.CreatedAt,
 		&todo.UpdatedAt)
 
-	return &todo, err
+	if err != nil {
+		return nil, apperrors.ErrNotFound
+	}
+
+	return &todo, nil
 }
 
 func (r *postgresTodoRepository) UpdateTodo(ctx context.Context, id int, todo *model.TodoUpdateRequest) (*model.Todo, error) {
