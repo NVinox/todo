@@ -11,7 +11,7 @@ import (
 )
 
 type mockRepo struct {
-	todos  []*model.Todo
+	todo   *model.Todo
 	err    error
 	called bool
 }
@@ -25,7 +25,13 @@ func (m *mockRepo) GetTodos(ctx context.Context) ([]*model.Todo, error) {
 }
 
 func (m *mockRepo) GetTodo(ctx context.Context, id int) (*model.Todo, error) {
-	return nil, m.err
+	m.called = true
+
+	if m.err != nil {
+		return nil, m.err
+	}
+
+	return m.todo, nil
 }
 
 func (m *mockRepo) UpdateTodo(ctx context.Context, id int, todo *model.TodoUpdateRequest) (*model.Todo, error) {
@@ -36,14 +42,18 @@ func (m *mockRepo) DeleteTodo(ctx context.Context, id int) error {
 	return m.err
 }
 
-func TestGetTodo(t *testing.T) {
-	repo := &mockRepo{}
-	service := NewTodoService(repo)
+func TestGetTodo_Success(t *testing.T) {
+	expected := &model.Todo{ID: 1, Title: "test"}
+	mock := &mockRepo{todo: expected}
+	svc := NewTodoService(mock)
 
-	_, err := service.GetTodo(context.Background(), 1)
+	todo, err := svc.GetTodo(context.Background(), 1)
 
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
+	}
+	if todo.ID != expected.ID || todo.Title != expected.Title {
+		t.Errorf("got %+v, want %+v", todo, expected)
 	}
 }
 
@@ -69,5 +79,19 @@ func TestGetTodo_NotFound(t *testing.T) {
 
 	if !errors.Is(err, apperrors.ErrNotFound) {
 		t.Errorf("expected ErrNotFound, got %v", err)
+	}
+}
+
+func TestGetTodo_UnknownError(t *testing.T) {
+	mock := &mockRepo{err: errors.New("db down")}
+	svc := NewTodoService(mock)
+
+	_, err := svc.GetTodo(context.Background(), 1)
+
+	if err == nil {
+		t.Error("expected error, got nil")
+	}
+	if errors.Is(err, apperrors.ErrNotFound) || errors.Is(err, apperrors.ErrInvalidId) {
+		t.Errorf("error should be internal, got %v", err)
 	}
 }
