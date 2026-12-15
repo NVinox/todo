@@ -11,19 +11,11 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type TodoRepository interface {
-	CreateTodo(ctx context.Context, todo *model.TodoCreateRequest) (*model.Todo, error)
-	GetTodos(ctx context.Context) ([]*model.Todo, error)
-	GetTodo(ctx context.Context, id int) (*model.Todo, error)
-	UpdateTodo(ctx context.Context, id int, todo *model.TodoUpdateRequest) (*model.Todo, error)
-	DeleteTodo(ctx context.Context, id int) error
-}
-
 type postgresTodoRepository struct {
 	db *pgxpool.Pool
 }
 
-func NewTodoRepository(db *pgxpool.Pool) TodoRepository {
+func NewTodoRepository(db *pgxpool.Pool) *postgresTodoRepository {
 	return &postgresTodoRepository{db: db}
 }
 

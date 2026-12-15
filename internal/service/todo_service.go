@@ -6,16 +6,23 @@ import (
 	"fmt"
 	"todo/internal/apperrors"
 	"todo/internal/model"
-	"todo/internal/repository"
 
 	"github.com/jackc/pgx/v5"
 )
 
-type TodoService struct {
-	repository repository.TodoRepository
+type TodoRepository interface {
+	CreateTodo(ctx context.Context, todo *model.TodoCreateRequest) (*model.Todo, error)
+	GetTodos(ctx context.Context) ([]*model.Todo, error)
+	GetTodo(ctx context.Context, id int) (*model.Todo, error)
+	UpdateTodo(ctx context.Context, id int, todo *model.TodoUpdateRequest) (*model.Todo, error)
+	DeleteTodo(ctx context.Context, id int) error
 }
 
-func NewTodoService(repository repository.TodoRepository) *TodoService {
+type TodoService struct {
+	repository TodoRepository
+}
+
+func NewTodoService(repository TodoRepository) *TodoService {
 	return &TodoService{repository: repository}
 }
 
