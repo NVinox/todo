@@ -2,8 +2,10 @@ package handler
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
+	"todo/internal/apperrors"
 	"todo/internal/model"
 	"todo/internal/service"
 	"todo/internal/validate"
@@ -55,13 +57,20 @@ func (h *TodoHandler) GetTodos(w http.ResponseWriter, r *http.Request) {
 func (h *TodoHandler) GetTodo(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
-		http.Error(w, "Bad Request", http.StatusBadRequest)
+		http.Error(w, "Invalid ID format", http.StatusBadRequest)
 		return
 	}
 
 	todo, err := h.service.GetTodo(r.Context(), id)
 	if err != nil {
-		http.Error(w, "Not Found", http.StatusNotFound)
+		switch {
+		case errors.Is(err, apperrors.ErrNotFound):
+			http.Error(w, "Not Found", http.StatusNotFound)
+		case errors.Is(err, apperrors.ErrInvalidId):
+			http.Error(w, "Invalid ID", http.StatusBadRequest)
+		default:
+			http.Error(w, "Internal error", http.StatusInternalServerError)
+		}
 		return
 	}
 
@@ -86,7 +95,16 @@ func (h *TodoHandler) UpdateTodo(w http.ResponseWriter, r *http.Request) {
 
 	todo, err := h.service.UpdateTodo(r.Context(), id, &todoReq)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		switch {
+		case errors.Is(err, apperrors.ErrNotFound):
+			http.Error(w, "Not Found", http.StatusNotFound)
+		case errors.Is(err, apperrors.ErrInvalidId):
+			http.Error(w, "Invalid ID", http.StatusBadRequest)
+		case errors.Is(err, apperrors.ErrNothingUpdate):
+			http.Error(w, "Nothing to update", http.StatusBadRequest)
+		default:
+			http.Error(w, "Internal error", http.StatusInternalServerError)
+		}
 		return
 	}
 
@@ -103,7 +121,14 @@ func (h *TodoHandler) DeleteTodo(w http.ResponseWriter, r *http.Request) {
 
 	err = h.service.DeleteTodo(r.Context(), id)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		switch {
+		case errors.Is(err, apperrors.ErrNotFound):
+			http.Error(w, "Not Found", http.StatusNotFound)
+		case errors.Is(err, apperrors.ErrInvalidId):
+			http.Error(w, "Invalid ID", http.StatusBadRequest)
+		default:
+			http.Error(w, "Internal error", http.StatusInternalServerError)
+		}
 		return
 	}
 

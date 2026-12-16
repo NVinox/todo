@@ -11,19 +11,11 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type TodoRepository interface {
-	CreateTodo(ctx context.Context, todo *model.TodoCreateRequest) (*model.Todo, error)
-	GetTodos(ctx context.Context) ([]*model.Todo, error)
-	GetTodo(ctx context.Context, id int) (*model.Todo, error)
-	UpdateTodo(ctx context.Context, id int, todo *model.TodoUpdateRequest) (*model.Todo, error)
-	DeleteTodo(ctx context.Context, id int) error
-}
-
 type postgresTodoRepository struct {
 	db *pgxpool.Pool
 }
 
-func NewTodoRepository(db *pgxpool.Pool) TodoRepository {
+func NewTodoRepository(db *pgxpool.Pool) *postgresTodoRepository {
 	return &postgresTodoRepository{db: db}
 }
 
@@ -93,7 +85,11 @@ func (r *postgresTodoRepository) GetTodo(ctx context.Context, id int) (*model.To
 		&todo.CreatedAt,
 		&todo.UpdatedAt)
 
-	return &todo, err
+	if err != nil {
+		return nil, apperrors.ErrNotFound
+	}
+
+	return &todo, nil
 }
 
 func (r *postgresTodoRepository) UpdateTodo(ctx context.Context, id int, todo *model.TodoUpdateRequest) (*model.Todo, error) {
@@ -102,18 +98,12 @@ func (r *postgresTodoRepository) UpdateTodo(ctx context.Context, id int, todo *m
 	argIdx := 1
 
 	if todo.Title != nil {
-		if *todo.Title == "" {
-			return nil, apperrors.ErrTitleEmpty
-		}
 		setParts = append(setParts, fmt.Sprintf("title = $%d", argIdx))
 		args = append(args, *todo.Title)
 		argIdx++
 	}
 
 	if todo.Description != nil {
-		if *todo.Description == "" {
-			return nil, apperrors.ErrDescriptionEmpty
-		}
 		setParts = append(setParts, fmt.Sprintf("description = $%d", argIdx))
 		args = append(args, *todo.Description)
 		argIdx++
