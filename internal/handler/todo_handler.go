@@ -95,7 +95,16 @@ func (h *TodoHandler) UpdateTodo(w http.ResponseWriter, r *http.Request) {
 
 	todo, err := h.service.UpdateTodo(r.Context(), id, &todoReq)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		switch {
+		case errors.Is(err, apperrors.ErrNotFound):
+			http.Error(w, "Not Found", http.StatusNotFound)
+		case errors.Is(err, apperrors.ErrInvalidId):
+			http.Error(w, "Invalid ID", http.StatusBadRequest)
+		case errors.Is(err, apperrors.ErrNothingUpdate):
+			http.Error(w, "Nothing to update", http.StatusBadRequest)
+		default:
+			http.Error(w, "Internal error", http.StatusInternalServerError)
+		}
 		return
 	}
 

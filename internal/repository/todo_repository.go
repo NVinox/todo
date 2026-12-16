@@ -98,18 +98,12 @@ func (r *postgresTodoRepository) UpdateTodo(ctx context.Context, id int, todo *m
 	argIdx := 1
 
 	if todo.Title != nil {
-		if *todo.Title == "" {
-			return nil, apperrors.ErrTitleEmpty
-		}
 		setParts = append(setParts, fmt.Sprintf("title = $%d", argIdx))
 		args = append(args, *todo.Title)
 		argIdx++
 	}
 
 	if todo.Description != nil {
-		if *todo.Description == "" {
-			return nil, apperrors.ErrDescriptionEmpty
-		}
 		setParts = append(setParts, fmt.Sprintf("description = $%d", argIdx))
 		args = append(args, *todo.Description)
 		argIdx++

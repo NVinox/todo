@@ -15,6 +15,7 @@ type mockRepo struct {
 	err               error
 	called            bool
 	todoCreateRequest *model.TodoCreateRequest
+	todoUpdateRequest *model.TodoUpdateRequest
 }
 
 func (m *mockRepo) CreateTodo(ctx context.Context, todo *model.TodoCreateRequest) (*model.Todo, error) {
@@ -49,7 +50,14 @@ func (m *mockRepo) GetTodo(ctx context.Context, id int) (*model.Todo, error) {
 }
 
 func (m *mockRepo) UpdateTodo(ctx context.Context, id int, todo *model.TodoUpdateRequest) (*model.Todo, error) {
-	return nil, m.err
+	m.called = true
+	m.todoUpdateRequest = todo
+
+	if m.err != nil {
+		return nil, m.err
+	}
+
+	return &model.Todo{}, nil
 }
 
 func (m *mockRepo) DeleteTodo(ctx context.Context, id int) error {
@@ -216,6 +224,64 @@ func TestDeleteTodo_InvalidId(t *testing.T) {
 	service := NewTodoService(repo)
 
 	err := service.DeleteTodo(context.Background(), 0)
+
+	if err == nil {
+		t.Error("expected error, got nil")
+	}
+
+	if !errors.Is(err, apperrors.ErrInvalidId) {
+		t.Errorf("expected ErrInvalidID, got %v", err)
+	}
+
+	if repo.called {
+		t.Error("repository should not be called for invalid ID")
+	}
+}
+
+func TestUpdateTodo_Success(t *testing.T) {
+	expected := &model.Todo{
+		Title: "Title",
+	}
+	repo := &mockRepo{todo: expected}
+	service := NewTodoService(repo)
+	request := &model.TodoUpdateRequest{
+		Title: new("Title"),
+	}
+
+	todo, err := service.UpdateTodo(context.Background(), 1, request)
+
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if errors.Is(err, apperrors.ErrNotFound) || errors.Is(err, apperrors.ErrInvalidId) {
+		t.Errorf("error should be internal, got %v", err)
+	}
+
+	if repo.todo.Title != expected.Title {
+		t.Errorf("got %+v, want %+v", todo, expected)
+	}
+}
+
+func TestUpdateTodo_NothingToUpdate(t *testing.T) {
+	repo := &mockRepo{}
+	svc := NewTodoService(repo)
+
+	_, err := svc.UpdateTodo(context.Background(), 1, &model.TodoUpdateRequest{})
+
+	if !errors.Is(err, apperrors.ErrNothingUpdate) {
+		t.Errorf("expected ErrNothingUpdate, got %v", err)
+	}
+	if repo.called {
+		t.Error("expected repository was called")
+	}
+}
+
+func TestUpdateTodo_InvalidId(t *testing.T) {
+	repo := &mockRepo{}
+	service := NewTodoService(repo)
+
+	_, err := service.UpdateTodo(context.Background(), 0, &model.TodoUpdateRequest{})
 
 	if err == nil {
 		t.Error("expected error, got nil")

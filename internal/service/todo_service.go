@@ -53,6 +53,14 @@ func (s *TodoService) GetTodo(ctx context.Context, id int) (*model.Todo, error) 
 }
 
 func (s *TodoService) UpdateTodo(ctx context.Context, id int, todo *model.TodoUpdateRequest) (*model.Todo, error) {
+	if id <= 0 {
+		return nil, apperrors.ErrInvalidId
+	}
+
+	if todo.Title == nil && todo.Description == nil && todo.IsCompleted == nil {
+		return nil, apperrors.ErrNothingUpdate
+	}
+
 	return s.repository.UpdateTodo(ctx, id, todo)
 }
 
