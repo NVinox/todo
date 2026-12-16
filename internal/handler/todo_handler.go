@@ -112,7 +112,14 @@ func (h *TodoHandler) DeleteTodo(w http.ResponseWriter, r *http.Request) {
 
 	err = h.service.DeleteTodo(r.Context(), id)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		switch {
+		case errors.Is(err, apperrors.ErrNotFound):
+			http.Error(w, "Not Found", http.StatusNotFound)
+		case errors.Is(err, apperrors.ErrInvalidId):
+			http.Error(w, "Invalid ID", http.StatusBadRequest)
+		default:
+			http.Error(w, "Internal error", http.StatusInternalServerError)
+		}
 		return
 	}
 

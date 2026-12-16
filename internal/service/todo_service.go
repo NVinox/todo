@@ -57,5 +57,19 @@ func (s *TodoService) UpdateTodo(ctx context.Context, id int, todo *model.TodoUp
 }
 
 func (s *TodoService) DeleteTodo(ctx context.Context, id int) error {
-	return s.repository.DeleteTodo(ctx, id)
+	if id <= 0 {
+		return apperrors.ErrInvalidId
+	}
+
+	err := s.repository.DeleteTodo(ctx, id)
+
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return apperrors.ErrNotFound
+		}
+
+		return fmt.Errorf("service.DeleteTodo: %w", err)
+	}
+
+	return nil
 }

@@ -53,7 +53,13 @@ func (m *mockRepo) UpdateTodo(ctx context.Context, id int, todo *model.TodoUpdat
 }
 
 func (m *mockRepo) DeleteTodo(ctx context.Context, id int) error {
-	return m.err
+	m.called = true
+
+	if m.err != nil {
+		return m.err
+	}
+
+	return nil
 }
 
 func TestCreateTodo_Success(t *testing.T) {
@@ -184,7 +190,42 @@ func TestGetTodo_UnknownError(t *testing.T) {
 	if err == nil {
 		t.Error("expected error, got nil")
 	}
+
 	if errors.Is(err, apperrors.ErrNotFound) || errors.Is(err, apperrors.ErrInvalidId) {
 		t.Errorf("error should be internal, got %v", err)
+	}
+}
+
+func TestDeleteTodo_Success(t *testing.T) {
+	repo := &mockRepo{}
+	service := NewTodoService(repo)
+
+	err := service.DeleteTodo(context.Background(), 1)
+
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if errors.Is(err, apperrors.ErrNotFound) || errors.Is(err, apperrors.ErrInvalidId) {
+		t.Errorf("error should be internal, got %v", err)
+	}
+}
+
+func TestDeleteTodo_InvalidId(t *testing.T) {
+	repo := &mockRepo{}
+	service := NewTodoService(repo)
+
+	err := service.DeleteTodo(context.Background(), 0)
+
+	if err == nil {
+		t.Error("expected error, got nil")
+	}
+
+	if !errors.Is(err, apperrors.ErrInvalidId) {
+		t.Errorf("expected ErrInvalidID, got %v", err)
+	}
+
+	if repo.called {
+		t.Error("repository should not be called for invalid ID")
 	}
 }
