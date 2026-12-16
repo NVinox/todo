@@ -11,13 +11,21 @@ import (
 )
 
 type mockRepo struct {
-	todo   *model.Todo
-	err    error
-	called bool
+	todo              *model.Todo
+	err               error
+	called            bool
+	todoCreateRequest *model.TodoCreateRequest
 }
 
 func (m *mockRepo) CreateTodo(ctx context.Context, todo *model.TodoCreateRequest) (*model.Todo, error) {
-	return nil, m.err
+	m.called = true
+	m.todoCreateRequest = todo
+
+	if m.err != nil {
+		return nil, m.err
+	}
+
+	return m.todo, nil
 }
 
 func (m *mockRepo) GetTodos(ctx context.Context) ([]*model.Todo, error) {
@@ -40,6 +48,59 @@ func (m *mockRepo) UpdateTodo(ctx context.Context, id int, todo *model.TodoUpdat
 
 func (m *mockRepo) DeleteTodo(ctx context.Context, id int) error {
 	return m.err
+}
+
+func TestCreateTodo_Success(t *testing.T) {
+	expected := &model.Todo{
+		ID:          1,
+		Title:       "Title",
+		Description: "Description",
+	}
+	mock := &mockRepo{todo: expected}
+	service := NewTodoService(mock)
+	req := &model.TodoCreateRequest{
+		Title:       "Title",
+		Description: "Description",
+	}
+
+	got, err := service.CreateTodo(context.Background(), req)
+
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if got == nil {
+		t.Fatalf("expected todo but got nil: %v", err)
+	}
+
+	if got.ID != expected.ID || got.Title != expected.Title {
+		t.Errorf("got %+v, expected %+v", got, expected)
+	}
+
+	if !mock.called {
+		t.Error("expected repository was called")
+	}
+
+	if mock.todoCreateRequest.Title != req.Title {
+		t.Errorf("repository got title %s, expected %s", mock.todoCreateRequest.Title, req.Title)
+	}
+}
+
+func TestCreateTodo_RepoError(t *testing.T) {
+	repoErr := errors.New("db connection lost")
+	repo := &mockRepo{err: repoErr}
+	svc := NewTodoService(repo)
+
+	_, err := svc.CreateTodo(context.Background(), &model.TodoCreateRequest{
+		Title: "Test",
+	})
+
+	if err == nil {
+		t.Fatal("expected error, got nil")
+	}
+	if !errors.Is(err, repoErr) {
+		t.Errorf("got error %v, expected %v", err, repoErr)
+	}
 }
 
 func TestGetTodo_Success(t *testing.T) {
