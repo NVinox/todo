@@ -29,7 +29,13 @@ func (m *mockRepo) CreateTodo(ctx context.Context, todo *model.TodoCreateRequest
 }
 
 func (m *mockRepo) GetTodos(ctx context.Context) ([]*model.Todo, error) {
-	return nil, m.err
+	m.called = true
+
+	if m.err != nil {
+		return nil, m.err
+	}
+
+	return []*model.Todo{}, nil
 }
 
 func (m *mockRepo) GetTodo(ctx context.Context, id int) (*model.Todo, error) {
@@ -94,6 +100,32 @@ func TestCreateTodo_RepoError(t *testing.T) {
 	_, err := svc.CreateTodo(context.Background(), &model.TodoCreateRequest{
 		Title: "Test",
 	})
+
+	if err == nil {
+		t.Fatal("expected error, got nil")
+	}
+	if !errors.Is(err, repoErr) {
+		t.Errorf("got error %v, expected %v", err, repoErr)
+	}
+}
+
+func TestGetTodos_Success(t *testing.T) {
+	mockRepo := &mockRepo{}
+	service := NewTodoService(mockRepo)
+
+	_, err := service.GetTodos(context.Background())
+
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
+func TestGetTodos_RepoError(t *testing.T) {
+	repoErr := errors.New("db connection lost")
+	repo := &mockRepo{err: repoErr}
+	svc := NewTodoService(repo)
+
+	_, err := svc.GetTodos(context.Background())
 
 	if err == nil {
 		t.Fatal("expected error, got nil")
