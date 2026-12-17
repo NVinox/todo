@@ -37,9 +37,15 @@ func (h *TodoHandler) CreateTodo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	data := &model.Data[*model.Todo]{
+		StatusCode: http.StatusCreated,
+		Status:     http.StatusText(http.StatusCreated),
+		Data:       todo,
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(todo)
+	json.NewEncoder(w).Encode(data)
 }
 
 func (h *TodoHandler) GetTodos(w http.ResponseWriter, r *http.Request) {
@@ -53,8 +59,14 @@ func (h *TodoHandler) GetTodos(w http.ResponseWriter, r *http.Request) {
 		todos = []*model.Todo{}
 	}
 
+	data := &model.Data[[]*model.Todo]{
+		StatusCode: http.StatusOK,
+		Status:     http.StatusText(http.StatusOK),
+		Data:       todos,
+	}
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(todos)
+	json.NewEncoder(w).Encode(data)
 }
 
 func (h *TodoHandler) GetTodo(w http.ResponseWriter, r *http.Request) {
@@ -77,8 +89,14 @@ func (h *TodoHandler) GetTodo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	data := &model.Data[*model.Todo]{
+		StatusCode: http.StatusOK,
+		Status:     http.StatusText(http.StatusOK),
+		Data:       todo,
+	}
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(todo)
+	json.NewEncoder(w).Encode(data)
 }
 
 func (h *TodoHandler) UpdateTodo(w http.ResponseWriter, r *http.Request) {
@@ -111,8 +129,14 @@ func (h *TodoHandler) UpdateTodo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	data := &model.Data[*model.Todo]{
+		StatusCode: http.StatusOK,
+		Status:     http.StatusText(http.StatusOK),
+		Data:       todo,
+	}
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(todo)
+	json.NewEncoder(w).Encode(data)
 }
 
 func (h *TodoHandler) DeleteTodo(w http.ResponseWriter, r *http.Request) {
@@ -135,6 +159,12 @@ func (h *TodoHandler) DeleteTodo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	data := &model.Data[bool]{
+		StatusCode: http.StatusOK,
+		Status:     http.StatusText(http.StatusOK),
+		Data:       true,
+	}
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(true)
+	json.NewEncoder(w).Encode(data)
 }
