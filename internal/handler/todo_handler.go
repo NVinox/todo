@@ -5,7 +5,9 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 	"todo/internal/apperrors"
+	"todo/internal/httputil"
 	"todo/internal/model"
 	"todo/internal/service"
 	"todo/internal/validate"
@@ -24,25 +26,37 @@ func (h *TodoHandler) CreateTodo(w http.ResponseWriter, r *http.Request) {
 
 	json.NewDecoder(r.Body).Decode(&req)
 	if err := validate.Validate.Struct(req); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		httputil.SendError(w, http.StatusBadRequest,
+			http.StatusText(http.StatusBadRequest),
+			strings.Split(err.Error(), "\n"))
 		return
 	}
 
 	todo, err := h.service.CreateTodo(r.Context(), &req)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		httputil.SendError(w, http.StatusInternalServerError,
+			http.StatusText(http.StatusInternalServerError),
+			[]string{http.StatusText(http.StatusInternalServerError)})
 		return
+	}
+
+	data := &model.Data[*model.Todo]{
+		StatusCode: http.StatusCreated,
+		Status:     http.StatusText(http.StatusCreated),
+		Data:       todo,
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(todo)
+	json.NewEncoder(w).Encode(data)
 }
 
 func (h *TodoHandler) GetTodos(w http.ResponseWriter, r *http.Request) {
 	todos, err := h.service.GetTodos(r.Context())
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		httputil.SendError(w, http.StatusInternalServerError,
+			http.StatusText(http.StatusInternalServerError),
+			[]string{http.StatusText(http.StatusInternalServerError)})
 		return
 	}
 
@@ -50,14 +64,22 @@ func (h *TodoHandler) GetTodos(w http.ResponseWriter, r *http.Request) {
 		todos = []*model.Todo{}
 	}
 
+	data := &model.Data[[]*model.Todo]{
+		StatusCode: http.StatusOK,
+		Status:     http.StatusText(http.StatusOK),
+		Data:       todos,
+	}
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(todos)
+	json.NewEncoder(w).Encode(data)
 }
 
 func (h *TodoHandler) GetTodo(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
-		http.Error(w, "Invalid ID format", http.StatusBadRequest)
+		httputil.SendError(w, http.StatusBadRequest,
+			http.StatusText(http.StatusBadRequest),
+			[]string{apperrors.ErrInvalidId.Error()})
 		return
 	}
 
@@ -65,23 +87,37 @@ func (h *TodoHandler) GetTodo(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		switch {
 		case errors.Is(err, apperrors.ErrNotFound):
-			http.Error(w, "Not Found", http.StatusNotFound)
+			httputil.SendError(w, http.StatusNotFound,
+				http.StatusText(http.StatusNotFound),
+				[]string{apperrors.ErrNotFound.Error()})
 		case errors.Is(err, apperrors.ErrInvalidId):
-			http.Error(w, "Invalid ID", http.StatusBadRequest)
+			httputil.SendError(w, http.StatusBadRequest,
+				http.StatusText(http.StatusBadRequest),
+				[]string{apperrors.ErrInvalidId.Error()})
 		default:
-			http.Error(w, "Internal error", http.StatusInternalServerError)
+			httputil.SendError(w, http.StatusInternalServerError,
+				http.StatusText(http.StatusInternalServerError),
+				[]string{http.StatusText(http.StatusInternalServerError)})
 		}
 		return
 	}
 
+	data := &model.Data[*model.Todo]{
+		StatusCode: http.StatusOK,
+		Status:     http.StatusText(http.StatusOK),
+		Data:       todo,
+	}
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(todo)
+	json.NewEncoder(w).Encode(data)
 }
 
 func (h *TodoHandler) UpdateTodo(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
-		http.Error(w, "Bad Request", http.StatusBadRequest)
+		httputil.SendError(w, http.StatusBadRequest,
+			http.StatusText(http.StatusBadRequest),
+			[]string{apperrors.ErrInvalidId.Error()})
 		return
 	}
 
@@ -89,7 +125,9 @@ func (h *TodoHandler) UpdateTodo(w http.ResponseWriter, r *http.Request) {
 
 	json.NewDecoder(r.Body).Decode(&todoReq)
 	if err := validate.Validate.Struct(todoReq); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		httputil.SendError(w, http.StatusBadRequest,
+			http.StatusText(http.StatusBadRequest),
+			strings.Split(err.Error(), "\n"))
 		return
 	}
 
@@ -97,25 +135,41 @@ func (h *TodoHandler) UpdateTodo(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		switch {
 		case errors.Is(err, apperrors.ErrNotFound):
-			http.Error(w, "Not Found", http.StatusNotFound)
+			httputil.SendError(w, http.StatusNotFound,
+				http.StatusText(http.StatusNotFound),
+				[]string{apperrors.ErrNotFound.Error()})
 		case errors.Is(err, apperrors.ErrInvalidId):
-			http.Error(w, "Invalid ID", http.StatusBadRequest)
+			httputil.SendError(w, http.StatusBadRequest,
+				http.StatusText(http.StatusBadRequest),
+				[]string{apperrors.ErrInvalidId.Error()})
 		case errors.Is(err, apperrors.ErrNothingUpdate):
-			http.Error(w, "Nothing to update", http.StatusBadRequest)
+			httputil.SendError(w, http.StatusBadRequest,
+				http.StatusText(http.StatusBadRequest),
+				[]string{apperrors.ErrNothingUpdate.Error()})
 		default:
-			http.Error(w, "Internal error", http.StatusInternalServerError)
+			httputil.SendError(w, http.StatusInternalServerError,
+				http.StatusText(http.StatusInternalServerError),
+				[]string{http.StatusText(http.StatusInternalServerError)})
 		}
 		return
 	}
 
+	data := &model.Data[*model.Todo]{
+		StatusCode: http.StatusOK,
+		Status:     http.StatusText(http.StatusOK),
+		Data:       todo,
+	}
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(todo)
+	json.NewEncoder(w).Encode(data)
 }
 
 func (h *TodoHandler) DeleteTodo(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
-		http.Error(w, "Bad Request", http.StatusBadRequest)
+		httputil.SendError(w, http.StatusBadRequest,
+			http.StatusText(http.StatusBadRequest),
+			[]string{apperrors.ErrInvalidId.Error()})
 		return
 	}
 
@@ -123,15 +177,27 @@ func (h *TodoHandler) DeleteTodo(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		switch {
 		case errors.Is(err, apperrors.ErrNotFound):
-			http.Error(w, "Not Found", http.StatusNotFound)
+			httputil.SendError(w, http.StatusNotFound,
+				http.StatusText(http.StatusNotFound),
+				[]string{apperrors.ErrNotFound.Error()})
 		case errors.Is(err, apperrors.ErrInvalidId):
-			http.Error(w, "Invalid ID", http.StatusBadRequest)
+			httputil.SendError(w, http.StatusBadRequest,
+				http.StatusText(http.StatusBadRequest),
+				[]string{apperrors.ErrInvalidId.Error()})
 		default:
-			http.Error(w, "Internal error", http.StatusInternalServerError)
+			httputil.SendError(w, http.StatusInternalServerError,
+				http.StatusText(http.StatusInternalServerError),
+				[]string{http.StatusText(http.StatusInternalServerError)})
 		}
 		return
 	}
 
+	data := &model.Data[bool]{
+		StatusCode: http.StatusOK,
+		Status:     http.StatusText(http.StatusOK),
+		Data:       true,
+	}
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(true)
+	json.NewEncoder(w).Encode(data)
 }
