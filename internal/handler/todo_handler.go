@@ -5,7 +5,9 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 	"todo/internal/apperrors"
+	"todo/internal/httputil"
 	"todo/internal/model"
 	"todo/internal/service"
 	"todo/internal/validate"
@@ -24,13 +26,13 @@ func (h *TodoHandler) CreateTodo(w http.ResponseWriter, r *http.Request) {
 
 	json.NewDecoder(r.Body).Decode(&req)
 	if err := validate.Validate.Struct(req); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		httputil.SendError(w, http.StatusBadRequest, "Bad Request", strings.Split(err.Error(), "\n"))
 		return
 	}
 
 	todo, err := h.service.CreateTodo(r.Context(), &req)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		httputil.SendError(w, http.StatusInternalServerError, "Internal error", []string{"Internal error"})
 		return
 	}
 
@@ -42,7 +44,7 @@ func (h *TodoHandler) CreateTodo(w http.ResponseWriter, r *http.Request) {
 func (h *TodoHandler) GetTodos(w http.ResponseWriter, r *http.Request) {
 	todos, err := h.service.GetTodos(r.Context())
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		httputil.SendError(w, http.StatusInternalServerError, "Internal error", []string{"Internal error"})
 		return
 	}
 
@@ -57,7 +59,7 @@ func (h *TodoHandler) GetTodos(w http.ResponseWriter, r *http.Request) {
 func (h *TodoHandler) GetTodo(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
-		http.Error(w, "Invalid ID format", http.StatusBadRequest)
+		httputil.SendError(w, http.StatusBadRequest, "Bad Request", []string{apperrors.ErrInvalidId.Error()})
 		return
 	}
 
@@ -65,11 +67,11 @@ func (h *TodoHandler) GetTodo(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		switch {
 		case errors.Is(err, apperrors.ErrNotFound):
-			http.Error(w, "Not Found", http.StatusNotFound)
+			httputil.SendError(w, http.StatusNotFound, "Not Found", []string{apperrors.ErrNotFound.Error()})
 		case errors.Is(err, apperrors.ErrInvalidId):
-			http.Error(w, "Invalid ID", http.StatusBadRequest)
+			httputil.SendError(w, http.StatusBadRequest, "Bad Request", []string{apperrors.ErrInvalidId.Error()})
 		default:
-			http.Error(w, "Internal error", http.StatusInternalServerError)
+			httputil.SendError(w, http.StatusInternalServerError, "Internal error", []string{"Internal error"})
 		}
 		return
 	}
@@ -81,7 +83,7 @@ func (h *TodoHandler) GetTodo(w http.ResponseWriter, r *http.Request) {
 func (h *TodoHandler) UpdateTodo(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
-		http.Error(w, "Bad Request", http.StatusBadRequest)
+		httputil.SendError(w, http.StatusBadRequest, "Bad Request", []string{apperrors.ErrInvalidId.Error()})
 		return
 	}
 
@@ -89,7 +91,7 @@ func (h *TodoHandler) UpdateTodo(w http.ResponseWriter, r *http.Request) {
 
 	json.NewDecoder(r.Body).Decode(&todoReq)
 	if err := validate.Validate.Struct(todoReq); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		httputil.SendError(w, http.StatusBadRequest, "Bad Request", strings.Split(err.Error(), "\n"))
 		return
 	}
 
@@ -97,13 +99,13 @@ func (h *TodoHandler) UpdateTodo(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		switch {
 		case errors.Is(err, apperrors.ErrNotFound):
-			http.Error(w, "Not Found", http.StatusNotFound)
+			httputil.SendError(w, http.StatusNotFound, "Not Found", []string{apperrors.ErrNotFound.Error()})
 		case errors.Is(err, apperrors.ErrInvalidId):
-			http.Error(w, "Invalid ID", http.StatusBadRequest)
+			httputil.SendError(w, http.StatusBadRequest, "Bad Request", []string{apperrors.ErrInvalidId.Error()})
 		case errors.Is(err, apperrors.ErrNothingUpdate):
-			http.Error(w, "Nothing to update", http.StatusBadRequest)
+			httputil.SendError(w, http.StatusBadRequest, "Bad Request", []string{apperrors.ErrNothingUpdate.Error()})
 		default:
-			http.Error(w, "Internal error", http.StatusInternalServerError)
+			httputil.SendError(w, http.StatusInternalServerError, "Internal error", []string{"Internal error"})
 		}
 		return
 	}
@@ -115,7 +117,7 @@ func (h *TodoHandler) UpdateTodo(w http.ResponseWriter, r *http.Request) {
 func (h *TodoHandler) DeleteTodo(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
-		http.Error(w, "Bad Request", http.StatusBadRequest)
+		httputil.SendError(w, http.StatusBadRequest, "Bad Request", []string{apperrors.ErrInvalidId.Error()})
 		return
 	}
 
@@ -123,11 +125,11 @@ func (h *TodoHandler) DeleteTodo(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		switch {
 		case errors.Is(err, apperrors.ErrNotFound):
-			http.Error(w, "Not Found", http.StatusNotFound)
+			httputil.SendError(w, http.StatusNotFound, "Not Found", []string{apperrors.ErrNotFound.Error()})
 		case errors.Is(err, apperrors.ErrInvalidId):
-			http.Error(w, "Invalid ID", http.StatusBadRequest)
+			httputil.SendError(w, http.StatusBadRequest, "Bad Request", []string{apperrors.ErrInvalidId.Error()})
 		default:
-			http.Error(w, "Internal error", http.StatusInternalServerError)
+			httputil.SendError(w, http.StatusInternalServerError, "Internal error", []string{"Internal error"})
 		}
 		return
 	}
