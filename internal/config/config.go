@@ -2,7 +2,7 @@ package config
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"todo/internal/router"
@@ -13,24 +13,19 @@ import (
 
 func GetEnv(key string) string {
 	appEnv := os.Getenv("APP_ENV")
-
 	if appEnv == "" {
-		log.Fatal("APP_ENV variable does not exist.")
+		slog.Error("APP_ENV variable does not exist.")
 	}
 
 	envFileName := fmt.Sprintf(".env.%s", appEnv)
 	err := godotenv.Load(envFileName)
-
 	if err != nil {
-		loadErrorString := fmt.Sprintf("Error loading '%s' file: %v", envFileName, err)
-		log.Fatal(loadErrorString)
+		slog.Error(fmt.Sprintf("Error loading '%s' file: %v", envFileName, err))
 	}
 
 	value := os.Getenv(key)
-
 	if value == "" {
-		getEnvErrorString := fmt.Sprintf("Variable '%s' does not exist.", key)
-		log.Fatal(getEnvErrorString)
+		slog.Error(fmt.Sprintf("Variable '%s' does not exist.", key))
 	}
 
 	return value

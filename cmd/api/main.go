@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"log"
 	"log/slog"
 	"net/http"
 	"os"
@@ -24,7 +23,7 @@ func main() {
 		slog.Error("Error to connect to Postgres", "err", err)
 	}
 	defer pool.Close()
-	log.Println("Success to connect to Postgres!")
+	slog.Info("Success to connect to Postgres!")
 
 	server := config.StartServer(pool)
 
