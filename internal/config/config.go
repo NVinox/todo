@@ -44,3 +44,7 @@ func StartServer(pool *pgxpool.Pool) *http.Server {
 		Handler: router,
 	}
 }
+
+func IsDevelopment() bool {
+	return GetEnv("APP_ENV") == "development"
+}
