@@ -11,14 +11,14 @@ import (
 )
 
 type mockRepo struct {
-	todo              *model.Todo
+	todo              *model.ResponseTodoDTO
 	err               error
 	called            bool
-	todoCreateRequest *model.TodoCreateRequest
-	todoUpdateRequest *model.TodoUpdateRequest
+	todoCreateRequest *model.RequestTodoCreateDTO
+	todoUpdateRequest *model.RequestTodoUpdateDTO
 }
 
-func (m *mockRepo) CreateTodo(ctx context.Context, todo *model.TodoCreateRequest) (*model.Todo, error) {
+func (m *mockRepo) CreateTodo(ctx context.Context, todo *model.RequestTodoCreateDTO) (*model.ResponseTodoDTO, error) {
 	m.called = true
 	m.todoCreateRequest = todo
 
@@ -29,17 +29,17 @@ func (m *mockRepo) CreateTodo(ctx context.Context, todo *model.TodoCreateRequest
 	return m.todo, nil
 }
 
-func (m *mockRepo) GetTodos(ctx context.Context) ([]*model.Todo, error) {
+func (m *mockRepo) GetTodos(ctx context.Context) ([]*model.ResponseTodoDTO, error) {
 	m.called = true
 
 	if m.err != nil {
 		return nil, m.err
 	}
 
-	return []*model.Todo{}, nil
+	return []*model.ResponseTodoDTO{}, nil
 }
 
-func (m *mockRepo) GetTodo(ctx context.Context, id int) (*model.Todo, error) {
+func (m *mockRepo) GetTodo(ctx context.Context, id int) (*model.ResponseTodoDTO, error) {
 	m.called = true
 
 	if m.err != nil {
@@ -49,7 +49,7 @@ func (m *mockRepo) GetTodo(ctx context.Context, id int) (*model.Todo, error) {
 	return m.todo, nil
 }
 
-func (m *mockRepo) UpdateTodo(ctx context.Context, id int, todo *model.TodoUpdateRequest) (*model.Todo, error) {
+func (m *mockRepo) UpdateTodo(ctx context.Context, id int, todo *model.RequestTodoUpdateDTO) (*model.ResponseTodoDTO, error) {
 	m.called = true
 	m.todoUpdateRequest = todo
 
@@ -57,7 +57,7 @@ func (m *mockRepo) UpdateTodo(ctx context.Context, id int, todo *model.TodoUpdat
 		return nil, m.err
 	}
 
-	return &model.Todo{}, nil
+	return &model.ResponseTodoDTO{}, nil
 }
 
 func (m *mockRepo) DeleteTodo(ctx context.Context, id int) error {
@@ -71,14 +71,14 @@ func (m *mockRepo) DeleteTodo(ctx context.Context, id int) error {
 }
 
 func TestCreateTodo_Success(t *testing.T) {
-	expected := &model.Todo{
+	expected := &model.ResponseTodoDTO{
 		ID:          1,
 		Title:       "Title",
 		Description: "Description",
 	}
 	mock := &mockRepo{todo: expected}
 	service := NewTodoService(mock)
-	req := &model.TodoCreateRequest{
+	req := &model.RequestTodoCreateDTO{
 		Title:       "Title",
 		Description: "Description",
 	}
@@ -111,7 +111,7 @@ func TestCreateTodo_RepoError(t *testing.T) {
 	repo := &mockRepo{err: repoErr}
 	svc := NewTodoService(repo)
 
-	_, err := svc.CreateTodo(context.Background(), &model.TodoCreateRequest{
+	_, err := svc.CreateTodo(context.Background(), &model.RequestTodoCreateDTO{
 		Title: "Test",
 	})
 
@@ -150,7 +150,7 @@ func TestGetTodos_RepoError(t *testing.T) {
 }
 
 func TestGetTodo_Success(t *testing.T) {
-	expected := &model.Todo{ID: 1, Title: "test"}
+	expected := &model.ResponseTodoDTO{ID: 1, Title: "test"}
 	mock := &mockRepo{todo: expected}
 	svc := NewTodoService(mock)
 
@@ -239,12 +239,12 @@ func TestDeleteTodo_InvalidId(t *testing.T) {
 }
 
 func TestUpdateTodo_Success(t *testing.T) {
-	expected := &model.Todo{
+	expected := &model.ResponseTodoDTO{
 		Title: "Title",
 	}
 	repo := &mockRepo{todo: expected}
 	service := NewTodoService(repo)
-	request := &model.TodoUpdateRequest{
+	request := &model.RequestTodoUpdateDTO{
 		Title: new("Title"),
 	}
 
@@ -267,7 +267,7 @@ func TestUpdateTodo_NothingToUpdate(t *testing.T) {
 	repo := &mockRepo{}
 	svc := NewTodoService(repo)
 
-	_, err := svc.UpdateTodo(context.Background(), 1, &model.TodoUpdateRequest{})
+	_, err := svc.UpdateTodo(context.Background(), 1, &model.RequestTodoUpdateDTO{})
 
 	if !errors.Is(err, apperrors.ErrNothingUpdate) {
 		t.Errorf("expected ErrNothingUpdate, got %v", err)
@@ -281,7 +281,7 @@ func TestUpdateTodo_InvalidId(t *testing.T) {
 	repo := &mockRepo{}
 	service := NewTodoService(repo)
 
-	_, err := service.UpdateTodo(context.Background(), 0, &model.TodoUpdateRequest{})
+	_, err := service.UpdateTodo(context.Background(), 0, &model.RequestTodoUpdateDTO{})
 
 	if err == nil {
 		t.Error("expected error, got nil")
