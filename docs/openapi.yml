@@ -1,0 +1,265 @@
+openapi: 3.0.3
+info:
+  title: Task manager API
+  version: 0.0.1
+  description: Менеджер задач REST API
+
+tags:
+  - name: Задачи
+    description: Методы работы с задачами
+
+paths:
+  /todos:
+    post:
+      tags: [Задачи]
+      summary: Создание задачи
+      description: Метод создания задачи
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TodoCreateRequest"
+      responses:
+        201:
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodoResponse"
+        400:
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponseBadRequest"
+
+    get:
+      tags: [Задачи]
+      summary: Список задач
+      description: Получение списка задач
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodoListResponse"
+
+  /todos/{id}:
+    get:
+      tags: [Задачи]
+      summary: Получение задачи
+      description: Метод получения задачи по ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodoResponse"
+        400:
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponseBadRequest"
+        404:
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponseNotFound"
+
+    patch:
+      tags: [Задачи]
+      summary: Обновление задачи
+      description: Метод обновления задачи
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TodoUpdateRequest"
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodoResponse"
+        400:
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponseBadRequest"
+        404:
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponseNotFound"
+
+    delete:
+      tags: [Задачи]
+      summary: Удаление задачи
+      description: Метод удаления задачи
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodoDeleteResponse"
+        400:
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponseBadRequest"
+        404:
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponseNotFound"
+
+components:
+  schemas:
+    ResponseSuccess:
+      type: object
+      properties:
+        status_code:
+          type: integer
+          example: 200
+        status:
+          type: string
+          example: OK
+        data:
+          example: Payload, зависит от метода
+
+    ResponseBadRequest:
+      type: object
+      properties:
+        status_code:
+          type: integer
+          example: 400
+        status:
+          type: string
+          example: Bad Request
+        errors:
+          type: array
+          items:
+            example: ["Field does not be empty"]
+
+    ResponseNotFound:
+      type: object
+      properties:
+        status_code:
+          type: integer
+          example: 404
+        status:
+          type: string
+          example: Not Found
+        errors:
+          type: array
+          items:
+            example: ["Entity not found"]
+
+    Todo:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Заголовок задачи
+        description:
+          type: string
+          description: Описание задачи
+        is_completed:
+          type: boolean
+          example: false
+        created_at:
+          type: string
+          format: date-time
+          example: 2026-12-13T19:28:31.9279Z
+        updated_at:
+          type: string
+          format: date-time
+          example: "2026-12-13T19:28:31.9279Z"
+
+    TodoListResponse:
+      allOf:
+        - $ref: "#/components/schemas/ResponseSuccess"
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/Todo"
+
+    TodoResponse:
+      allOf:
+        - $ref: "#/components/schemas/ResponseSuccess"
+        - type: object
+          properties:
+            data:
+              type: object
+              $ref: "#/components/schemas/Todo"
+
+    TodoDeleteResponse:
+      allOf:
+        - $ref: "#/components/schemas/ResponseSuccess"
+        - type: object
+          properties:
+            data:
+              type: boolean
+              example: false
+
+    TodoCreateRequest:
+      type: object
+      required: [title, description]
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 50
+        description:
+          type: string
+          minLength: 3
+          maxLength: 255
+
+    TodoUpdateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 50
+        description:
+          type: string
+          minLength: 3
+          maxLength: 255
+        is_completed:
+          type: boolean
