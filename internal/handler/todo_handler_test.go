@@ -20,11 +20,19 @@ func (m *mockService) CreateTodo(ctx context.Context, todo *model.RequestTodoCre
 }
 
 func (m *mockService) GetTodos(ctx context.Context) ([]*model.ResponseTodoDTO, error) {
-	return nil, m.err
+	if m.err != nil {
+		return nil, m.err
+	}
+
+	return []*model.ResponseTodoDTO{}, nil
 }
 
 func (m *mockService) GetTodo(ctx context.Context, id int) (*model.ResponseTodoDTO, error) {
-	return m.todo, m.err
+	if m.err != nil {
+		return nil, m.err
+	}
+
+	return m.todo, nil
 }
 
 func (m *mockService) UpdateTodo(ctx context.Context, id int, todo *model.RequestTodoUpdateDTO) (*model.ResponseTodoDTO, error) {
@@ -33,6 +41,30 @@ func (m *mockService) UpdateTodo(ctx context.Context, id int, todo *model.Reques
 
 func (m *mockService) DeleteTodo(ctx context.Context, id int) error {
 	return m.err
+}
+
+func TestGetTodos_Success(t *testing.T) {
+	service := &mockService{}
+	handler := NewTodoHandler(service)
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /todos", handler.GetTodos)
+
+	request := httptest.NewRequest(http.MethodGet, "/todos", nil)
+	recorder := httptest.NewRecorder()
+	mux.ServeHTTP(recorder, request)
+
+	todo := model.ResponseDataDTO[[]*model.ResponseTodoDTO]{
+		Status:     http.StatusText(http.StatusOK),
+		StatusCode: http.StatusOK,
+		Data:       []*model.ResponseTodoDTO{},
+	}
+	if err := json.NewDecoder(recorder.Body).Decode(&todo); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("got %d, expected %d", recorder.Code, http.StatusOK)
+	}
 }
 
 func TestGetTodo_Success(t *testing.T) {
