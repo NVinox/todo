@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"log/slog"
@@ -10,15 +11,22 @@ import (
 	"todo/internal/apperrors"
 	"todo/internal/httputil"
 	"todo/internal/model"
-	"todo/internal/service"
 	"todo/internal/validate"
 )
 
-type TodoHandler struct {
-	service *service.TodoService
+type TodoService interface {
+	CreateTodo(ctx context.Context, todo *model.RequestTodoCreateDTO) (*model.ResponseTodoDTO, error)
+	GetTodos(ctx context.Context) ([]*model.ResponseTodoDTO, error)
+	GetTodo(ctx context.Context, id int) (*model.ResponseTodoDTO, error)
+	UpdateTodo(ctx context.Context, id int, todo *model.RequestTodoUpdateDTO) (*model.ResponseTodoDTO, error)
+	DeleteTodo(ctx context.Context, id int) error
 }
 
-func NewTodoHandler(service *service.TodoService) *TodoHandler {
+type TodoHandler struct {
+	service TodoService
+}
+
+func NewTodoHandler(service TodoService) *TodoHandler {
 	return &TodoHandler{service: service}
 }
 
