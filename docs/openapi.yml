@@ -9,7 +9,7 @@ tags:
     description: Методы работы с задачами
 
 paths:
-  /todos:
+  /todos/create:
     post:
       tags: [Задачи]
       summary: Создание задачи
@@ -34,6 +34,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ResponseBadRequestDTO"
 
+  /todos:
     get:
       tags: [Задачи]
       summary: Список задач
