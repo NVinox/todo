@@ -19,20 +19,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TodoCreateRequest"
+              $ref: "#/components/schemas/RequestTodoCreateDTO"
       responses:
         201:
           description: Created
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TodoResponse"
+                $ref: "#/components/schemas/ResponseTodoDTO"
         400:
           description: Bad Request
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ResponseBadRequest"
+                $ref: "#/components/schemas/ResponseBadRequestDTO"
 
     get:
       tags: [Задачи]
@@ -44,7 +44,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TodoListResponse"
+                $ref: "#/components/schemas/ResponseTodoListDTO"
 
   /todos/{id}:
     get:
@@ -63,19 +63,19 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TodoResponse"
+                $ref: "#/components/schemas/ResponseTodoDTO"
         400:
           description: Bad Request
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ResponseBadRequest"
+                $ref: "#/components/schemas/ResponseBadRequestDTO"
         404:
           description: Not Found
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ResponseNotFound"
+                $ref: "#/components/schemas/ResponseNotFoundDTO"
 
     patch:
       tags: [Задачи]
@@ -92,26 +92,26 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TodoUpdateRequest"
+              $ref: "#/components/schemas/RequestTodoUpdateDTO"
       responses:
         200:
           description: OK
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TodoResponse"
+                $ref: "#/components/schemas/ResponseTodoDTO"
         400:
           description: Bad Request
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ResponseBadRequest"
+                $ref: "#/components/schemas/ResponseBadRequestDTO"
         404:
           description: Not Found
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ResponseNotFound"
+                $ref: "#/components/schemas/ResponseNotFoundDTO"
 
     delete:
       tags: [Задачи]
@@ -129,23 +129,23 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TodoDeleteResponse"
+                $ref: "#/components/schemas/ResponseTodoDeleteDTO"
         400:
           description: Bad Request
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ResponseBadRequest"
+                $ref: "#/components/schemas/ResponseBadRequestDTO"
         404:
           description: Not Found
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ResponseNotFound"
+                $ref: "#/components/schemas/ResponseNotFoundDTO"
 
 components:
   schemas:
-    ResponseSuccess:
+    ResponseSuccessDTO:
       type: object
       properties:
         status_code:
@@ -157,7 +157,7 @@ components:
         data:
           example: Payload, зависит от метода
 
-    ResponseBadRequest:
+    ResponseBadRequestDTO:
       type: object
       properties:
         status_code:
@@ -171,7 +171,7 @@ components:
           items:
             example: ["Field does not be empty"]
 
-    ResponseNotFound:
+    ResponseNotFoundDTO:
       type: object
       properties:
         status_code:
@@ -185,7 +185,7 @@ components:
           items:
             example: ["Entity not found"]
 
-    Todo:
+    TodoDTO:
       type: object
       properties:
         id:
@@ -209,35 +209,35 @@ components:
           format: date-time
           example: "2026-12-13T19:28:31.9279Z"
 
-    TodoListResponse:
+    ResponseTodoListDTO:
       allOf:
-        - $ref: "#/components/schemas/ResponseSuccess"
+        - $ref: "#/components/schemas/ResponseSuccessDTO"
         - type: object
           properties:
             data:
               type: array
               items:
-                $ref: "#/components/schemas/Todo"
+                $ref: "#/components/schemas/TodoDTO"
 
-    TodoResponse:
+    ResponseTodoDTO:
       allOf:
-        - $ref: "#/components/schemas/ResponseSuccess"
+        - $ref: "#/components/schemas/ResponseSuccessDTO"
         - type: object
           properties:
             data:
               type: object
-              $ref: "#/components/schemas/Todo"
+              $ref: "#/components/schemas/TodoDTO"
 
-    TodoDeleteResponse:
+    ResponseTodoDeleteDTO:
       allOf:
-        - $ref: "#/components/schemas/ResponseSuccess"
+        - $ref: "#/components/schemas/ResponseSuccessDTO"
         - type: object
           properties:
             data:
               type: boolean
               example: false
 
-    TodoCreateRequest:
+    RequestTodoCreateDTO:
       type: object
       required: [title, description]
       properties:
@@ -250,7 +250,7 @@ components:
           minLength: 3
           maxLength: 255
 
-    TodoUpdateRequest:
+    RequestTodoUpdateDTO:
       type: object
       properties:
         title:

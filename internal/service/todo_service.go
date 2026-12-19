@@ -11,10 +11,10 @@ import (
 )
 
 type TodoRepository interface {
-	CreateTodo(ctx context.Context, todo *model.TodoCreateRequest) (*model.Todo, error)
-	GetTodos(ctx context.Context) ([]*model.Todo, error)
-	GetTodo(ctx context.Context, id int) (*model.Todo, error)
-	UpdateTodo(ctx context.Context, id int, todo *model.TodoUpdateRequest) (*model.Todo, error)
+	CreateTodo(ctx context.Context, todo *model.RequestTodoCreateDTO) (*model.ResponseTodoDTO, error)
+	GetTodos(ctx context.Context) ([]*model.ResponseTodoDTO, error)
+	GetTodo(ctx context.Context, id int) (*model.ResponseTodoDTO, error)
+	UpdateTodo(ctx context.Context, id int, todo *model.RequestTodoUpdateDTO) (*model.ResponseTodoDTO, error)
 	DeleteTodo(ctx context.Context, id int) error
 }
 
@@ -26,15 +26,15 @@ func NewTodoService(repository TodoRepository) *TodoService {
 	return &TodoService{repository: repository}
 }
 
-func (s *TodoService) CreateTodo(ctx context.Context, todo *model.TodoCreateRequest) (*model.Todo, error) {
+func (s *TodoService) CreateTodo(ctx context.Context, todo *model.RequestTodoCreateDTO) (*model.ResponseTodoDTO, error) {
 	return s.repository.CreateTodo(ctx, todo)
 }
 
-func (s *TodoService) GetTodos(ctx context.Context) ([]*model.Todo, error) {
+func (s *TodoService) GetTodos(ctx context.Context) ([]*model.ResponseTodoDTO, error) {
 	return s.repository.GetTodos(ctx)
 }
 
-func (s *TodoService) GetTodo(ctx context.Context, id int) (*model.Todo, error) {
+func (s *TodoService) GetTodo(ctx context.Context, id int) (*model.ResponseTodoDTO, error) {
 	if id <= 0 {
 		return nil, apperrors.ErrInvalidId
 	}
@@ -52,7 +52,7 @@ func (s *TodoService) GetTodo(ctx context.Context, id int) (*model.Todo, error) 
 	return todo, nil
 }
 
-func (s *TodoService) UpdateTodo(ctx context.Context, id int, todo *model.TodoUpdateRequest) (*model.Todo, error) {
+func (s *TodoService) UpdateTodo(ctx context.Context, id int, todo *model.RequestTodoUpdateDTO) (*model.ResponseTodoDTO, error) {
 	if id <= 0 {
 		return nil, apperrors.ErrInvalidId
 	}

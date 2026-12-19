@@ -23,7 +23,7 @@ func NewTodoHandler(service *service.TodoService) *TodoHandler {
 }
 
 func (h *TodoHandler) CreateTodo(w http.ResponseWriter, r *http.Request) {
-	var req model.TodoCreateRequest
+	var req model.RequestTodoCreateDTO
 
 	json.NewDecoder(r.Body).Decode(&req)
 	if err := validate.Validate.Struct(req); err != nil {
@@ -47,7 +47,7 @@ func (h *TodoHandler) CreateTodo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := &model.Data[*model.Todo]{
+	data := &model.ResponseDataDTO[*model.ResponseTodoDTO]{
 		StatusCode: http.StatusCreated,
 		Status:     http.StatusText(http.StatusCreated),
 		Data:       todo,
@@ -71,10 +71,10 @@ func (h *TodoHandler) GetTodos(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if todos == nil {
-		todos = []*model.Todo{}
+		todos = []*model.ResponseTodoDTO{}
 	}
 
-	data := &model.Data[[]*model.Todo]{
+	data := &model.ResponseDataDTO[[]*model.ResponseTodoDTO]{
 		StatusCode: http.StatusOK,
 		Status:     http.StatusText(http.StatusOK),
 		Data:       todos,
@@ -121,7 +121,7 @@ func (h *TodoHandler) GetTodo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := &model.Data[*model.Todo]{
+	data := &model.ResponseDataDTO[*model.ResponseTodoDTO]{
 		StatusCode: http.StatusOK,
 		Status:     http.StatusText(http.StatusOK),
 		Data:       todo,
@@ -143,7 +143,7 @@ func (h *TodoHandler) UpdateTodo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var todoReq model.TodoUpdateRequest
+	var todoReq model.RequestTodoUpdateDTO
 
 	json.NewDecoder(r.Body).Decode(&todoReq)
 	if err := validate.Validate.Struct(todoReq); err != nil {
@@ -187,7 +187,7 @@ func (h *TodoHandler) UpdateTodo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := &model.Data[*model.Todo]{
+	data := &model.ResponseDataDTO[*model.ResponseTodoDTO]{
 		StatusCode: http.StatusOK,
 		Status:     http.StatusText(http.StatusOK),
 		Data:       todo,
@@ -234,7 +234,7 @@ func (h *TodoHandler) DeleteTodo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := &model.Data[bool]{
+	data := &model.ResponseDataDTO[bool]{
 		StatusCode: http.StatusOK,
 		Status:     http.StatusText(http.StatusOK),
 		Data:       true,

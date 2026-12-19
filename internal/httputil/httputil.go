@@ -7,7 +7,7 @@ import (
 )
 
 func SendError(w http.ResponseWriter, statusCode int, status string, errors []string) {
-	err := model.ResponseError{
+	err := model.ResponseErrorDTO{
 		Status:     status,
 		StatusCode: statusCode,
 		Errors:     errors,
