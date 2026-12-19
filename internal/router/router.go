@@ -21,5 +21,9 @@ func New(pool *pgxpool.Pool) http.Handler {
 	mux.HandleFunc("PATCH /todos/{id}", todoHandler.UpdateTodo)
 	mux.HandleFunc("DELETE /todos/{id}", todoHandler.DeleteTodo)
 
+	healthHandler := handler.NewHealthHandler()
+
+	mux.HandleFunc("GET /health", healthHandler.Health)
+
 	return mux
 }
