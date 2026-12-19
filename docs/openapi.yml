@@ -1,0 +1,204 @@
+openapi: 3.0.3
+info:
+  title: Task manager API
+  version: 0.0.1
+  description: Менеджер задач REST API
+
+tags:
+  - name: Задачи
+    description: Методы задач
+
+paths:
+  /todos:
+    get:
+      tags: [todos]
+      summary: Список задач
+      description: Получение списка задач
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodoListResponse"
+    post:
+      tags: [todos]
+      summary: Создание задачи
+      description: Метод создания задачи
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TodoCreateRequest"
+      responses:
+        201:
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodoResponse"
+        400:
+          description: Bad Request
+
+  /todos/{id}:
+    get:
+      tags: [todos]
+      summary: Получение задачи
+      description: Метод получения задачи по ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodoResponse"
+        404:
+          description: Not Found
+
+    patch:
+      tags: [todos]
+      summary: Обновление задачи
+      description: Метод обновления задачи
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TodoUpdateRequest"
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodoResponse"
+        400:
+          description: Bad Request
+        404:
+          description: Not Found
+
+    delete:
+      tags: [todos]
+      summary: Удаление задачи
+      description: Метод удаления задачи
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodoDeleteResponse"
+        404:
+          description: Not Found
+
+components:
+  schemas:
+    ResponseSuccess:
+      type: object
+      properties:
+        status_code:
+          type: integer
+          example: 200
+        status:
+          type: string
+          example: OK
+        data:
+          example: Payload, зависит от метода
+
+    Todo:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Заголовок задачи
+        description:
+          type: string
+          description: Описание задачи
+        is_completed:
+          type: boolean
+          example: false
+        created_at:
+          type: string
+          format: date-time
+          example: 2026-12-13T19:28:31.9279Z
+        updated_at:
+          type: string
+          format: date-time
+          example: "2026-12-13T19:28:31.9279Z"
+
+    TodoListResponse:
+      allOf:
+        - $ref: "#/components/schemas/ResponseSuccess"
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/Todo"
+
+    TodoResponse:
+      allOf:
+        - $ref: "#/components/schemas/ResponseSuccess"
+        - type: object
+          properties:
+            data:
+              type: object
+              $ref: "#/components/schemas/Todo"
+
+    TodoDeleteResponse:
+      allOf:
+        - $ref: "#/components/schemas/ResponseSuccess"
+        - type: object
+          properties:
+            data:
+              type: boolean
+              example: false
+
+    TodoCreateRequest:
+      type: object
+      required: [title, description]
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 50
+        description:
+          type: string
+          minLength: 3
+          maxLength: 255
+
+    TodoUpdateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 50
+        description:
+          type: string
+          minLength: 3
+          maxLength: 255
+        is_completed:
+          type: boolean
