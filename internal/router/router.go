@@ -15,11 +15,15 @@ func New(pool *pgxpool.Pool) http.Handler {
 	todoHandler := handler.NewTodoHandler(todoService)
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST /todos", todoHandler.CreateTodo)
+	mux.HandleFunc("POST /todos/create", todoHandler.CreateTodo)
 	mux.HandleFunc("GET /todos", todoHandler.GetTodos)
 	mux.HandleFunc("GET /todos/{id}", todoHandler.GetTodo)
 	mux.HandleFunc("PATCH /todos/{id}", todoHandler.UpdateTodo)
 	mux.HandleFunc("DELETE /todos/{id}", todoHandler.DeleteTodo)
+
+	healthHandler := handler.NewHealthHandler()
+
+	mux.HandleFunc("GET /health", healthHandler.Health)
 
 	return mux
 }
