@@ -17,10 +17,12 @@ func GetEnv(key string) string {
 		slog.Error("APP_ENV variable does not exist.")
 	}
 
-	envFileName := fmt.Sprintf(".env.%s", appEnv)
-	err := godotenv.Load(envFileName)
-	if err != nil {
-		slog.Error(fmt.Sprintf("Error loading '%s' file: %v", envFileName, err))
+	if appEnv == "development" {
+		envFileName := fmt.Sprintf(".env.%s", appEnv)
+		err := godotenv.Load(envFileName)
+		if err != nil {
+			slog.Error(fmt.Sprintf("Error loading '%s' file: %v", envFileName, err))
+		}
 	}
 
 	value := os.Getenv(key)
