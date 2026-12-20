@@ -83,7 +83,14 @@ clean:
 	$(COMPOSE) -p $(PROD_PROJECT) $(PROD_FLAGS) down --remove-orphans -v
 
 help:
-	@echo "dev-up / dev-stop / dev-down / dev-logs"
-	@echo "prod-up / prod-stop / prod-down / prod-logs"
-	@echo "logs   — логи обоих проектов (если подняты)"
-	@echo "clean  — down -v для обоих (УДАЛИТ данные БД!)"
+	@echo "dev-up                               — запуск в development режиме"
+	@echo "prod-up                              — запуск в production режиме"
+	@echo "dev-stop prod-stop                   — остановка сервиса"
+	@echo "dev-down prod-down                   — удаление сервиса"
+	@echo "dev-logs prod-logs                   — просмотр логов"
+	@echo "migrate-create                       — создание файла миграции (только в development режиме)"
+	@echo "dev-migrate-up prod-migrate-up       — накат миграций"
+	@echo "dev-migrate-down prod-migrate-down   — откат последней миграции"
+	@echo "tests                                — запуск тестов (только в development режиме)"
+	@echo "logs                                 — логи обоих проектов (если подняты)"
+	@echo "clean                                — down -v для обоих (УДАЛИТ данные БД!)"
