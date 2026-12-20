@@ -49,6 +49,10 @@ func (m *mockService) UpdateTodo(ctx context.Context, id int, todo *model.Reques
 }
 
 func (m *mockService) DeleteTodo(ctx context.Context, id int) error {
+	if m.err != nil {
+		return m.err
+	}
+
 	return m.err
 }
 
@@ -280,5 +284,58 @@ func TestUpdateTodo_InvalidID(t *testing.T) {
 
 	if recorder.Code != http.StatusBadRequest {
 		t.Fatalf("got %d, expected %d", recorder.Code, http.StatusBadRequest)
+	}
+}
+
+func TestDeleteTodo_Success(t *testing.T) {
+	service := &mockService{}
+	handler := NewTodoHandler(service)
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("DELETE /todos/{id}", handler.DeleteTodo)
+
+	request := httptest.NewRequest(http.MethodDelete, "/todos/1", nil)
+	recorder := httptest.NewRecorder()
+	mux.ServeHTTP(recorder, request)
+
+	deletedTodo := model.ResponseDataDTO[bool]{}
+
+	if err := json.NewDecoder(recorder.Body).Decode(&deletedTodo); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if !deletedTodo.Data {
+		t.Fatalf("got response %v, expected true", deletedTodo.Data)
+	}
+}
+
+func TestDeleteTodo_InvalidID(t *testing.T) {
+	service := &mockService{}
+	handler := NewTodoHandler(service)
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("DELETE /todos/{id}", handler.DeleteTodo)
+
+	request := httptest.NewRequest(http.MethodDelete, "/todos/invalid", nil)
+	recorder := httptest.NewRecorder()
+	mux.ServeHTTP(recorder, request)
+
+	if recorder.Code != http.StatusBadRequest {
+		t.Fatalf("got %d, expected %d", recorder.Code, http.StatusBadRequest)
+	}
+}
+
+func TestDeleteTodo_NotFound(t *testing.T) {
+	service := &mockService{err: apperrors.ErrNotFound}
+	handler := NewTodoHandler(service)
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("DELETE /todos/{id}", handler.DeleteTodo)
+
+	request := httptest.NewRequest(http.MethodDelete, "/todos/999", nil)
+	recorder := httptest.NewRecorder()
+	mux.ServeHTTP(recorder, request)
+
+	if recorder.Code != http.StatusNotFound {
+		t.Fatalf("got %d, expected %d", recorder.Code, http.StatusNotFound)
 	}
 }
