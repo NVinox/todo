@@ -41,7 +41,11 @@ func (m *mockService) GetTodo(ctx context.Context, id int) (*model.ResponseTodoD
 }
 
 func (m *mockService) UpdateTodo(ctx context.Context, id int, todo *model.RequestTodoUpdateDTO) (*model.ResponseTodoDTO, error) {
-	return m.todo, m.err
+	if m.err != nil {
+		return nil, m.err
+	}
+
+	return m.todo, nil
 }
 
 func (m *mockService) DeleteTodo(ctx context.Context, id int) error {
@@ -186,6 +190,91 @@ func TestGetTodo_BadRequest(t *testing.T) {
 	mux.HandleFunc("GET /todos/{id}", handler.GetTodo)
 
 	request := httptest.NewRequest(http.MethodGet, "/todos/invalid", nil)
+	recorder := httptest.NewRecorder()
+	mux.ServeHTTP(recorder, request)
+
+	if recorder.Code != http.StatusBadRequest {
+		t.Fatalf("got %d, expected %d", recorder.Code, http.StatusBadRequest)
+	}
+}
+
+func TestUpdateTodo_Success(t *testing.T) {
+	service := &mockService{todo: &model.ResponseTodoDTO{
+		ID:    1,
+		Title: "New title",
+	}}
+	handler := NewTodoHandler(service)
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("PATCH /todos/{id}", handler.UpdateTodo)
+
+	body := `{"title":"New title"}`
+	request := httptest.NewRequest(http.MethodPatch, "/todos/1", strings.NewReader(body))
+	recorder := httptest.NewRecorder()
+	mux.ServeHTTP(recorder, request)
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("got %d, expected %d", recorder.Code, http.StatusOK)
+	}
+
+	todo := model.ResponseDataDTO[*model.ResponseTodoDTO]{
+		Status:     http.StatusText(http.StatusOK),
+		StatusCode: http.StatusOK,
+		Data:       &model.ResponseTodoDTO{},
+	}
+	if err := json.NewDecoder(recorder.Body).Decode(&todo); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if todo.Data.ID != 1 {
+		t.Fatalf("got id %d, expected 1", todo.Data.ID)
+	}
+	if todo.Data.Title != "New title" {
+		t.Fatalf("got title '%s', expected 'New title'", todo.Data.Title)
+	}
+}
+
+func TestUpdateTodo_BadRequest(t *testing.T) {
+	service := &mockService{}
+	handler := NewTodoHandler(service)
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("PATCH /todos/{id}", handler.UpdateTodo)
+
+	body := `{"title":"ti", "description":"de"}`
+	request := httptest.NewRequest(http.MethodPatch, "/todos/1", strings.NewReader(body))
+	recorder := httptest.NewRecorder()
+	mux.ServeHTTP(recorder, request)
+
+	if recorder.Code != http.StatusBadRequest {
+		t.Fatalf("got %d, expected %d", recorder.Code, http.StatusBadRequest)
+	}
+}
+
+func TestUpdateTodo_NotFound(t *testing.T) {
+	service := &mockService{err: apperrors.ErrNotFound}
+	handler := NewTodoHandler(service)
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("PATCH /todos/{id}", handler.UpdateTodo)
+
+	body := `{"title":"title", "description":"description"}`
+	request := httptest.NewRequest(http.MethodPatch, "/todos/999", strings.NewReader(body))
+	recorder := httptest.NewRecorder()
+	mux.ServeHTTP(recorder, request)
+
+	if recorder.Code != http.StatusNotFound {
+		t.Fatalf("got %d, expected %d", recorder.Code, http.StatusNotFound)
+	}
+}
+
+func TestUpdateTodo_InvalidID(t *testing.T) {
+	service := &mockService{err: apperrors.ErrInvalidId}
+	handler := NewTodoHandler(service)
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("PATCH /todos/{id}", handler.UpdateTodo)
+
+	body := `{"title":"title", "description":"description"}`
+	request := httptest.NewRequest(http.MethodPatch, "/todos/invalid", strings.NewReader(body))
 	recorder := httptest.NewRecorder()
 	mux.ServeHTTP(recorder, request)
 
