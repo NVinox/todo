@@ -14,6 +14,8 @@ RUN addgroup -g 1000 appgroup && \
     adduser -u 1000 -G appgroup -s /bin/sh -D appuser
 RUN mkdir -p /app/logs && chown -R appuser:appgroup /app
 COPY --from=builder /app/todo /usr/local/bin/todo
-RUN chmod +x /usr/local/bin/todo 
+COPY --from=builder /go/bin/migrate /usr/local/bin/migrate
+COPY --from=builder /app/migrations /app/migrations
+RUN chmod +x /usr/local/bin/todo /usr/local/bin/migrate
 USER appuser
 CMD ["todo"]

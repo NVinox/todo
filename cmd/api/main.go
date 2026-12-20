@@ -21,6 +21,7 @@ func main() {
 
 	if err != nil {
 		slog.Error("Error to connect to Postgres", "err", err)
+		os.Exit(1)
 	}
 	defer pool.Close()
 	slog.Info("Success to connect to Postgres!")
@@ -31,6 +32,7 @@ func main() {
 		slog.Info("Server started on", "addr", server.Addr)
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			slog.Error("Listen error", "err", err)
+			os.Exit(1)
 		}
 	}()
 
@@ -45,6 +47,7 @@ func main() {
 	defer cancel()
 	if err := server.Shutdown(shutdownCtx); err != nil {
 		slog.Error("Shutdown error", "err", err)
+		os.Exit(1)
 	}
 	slog.Info("Server stopped")
 }
